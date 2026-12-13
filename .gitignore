@@ -1,0 +1,47 @@
+# Data & Models (never commit raw datasets or trained weights)
+data/raw/
+data/processed/
+models/
+*.csv
+!data/sample_test.csv
+!reports/results_table.csv
+*.zip
+*.tar.gz
+*.parquet
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.joblib
+*.pkl
+*.h5
+
+# Environment & secrets
+.env
+.venv/
+venv/
+env/
+nlp_env/
+
+# Python caches & build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Training outputs (Hugging Face Trainer, logs)
+outputs/
+runs/
+wandb/
+checkpoint-*/
