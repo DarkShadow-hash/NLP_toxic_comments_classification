@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import html
 import re
+import unicodedata
 from typing import Iterable, Literal, Optional
 
 import pandas as pd
@@ -211,6 +212,14 @@ def _safe_str(text: Optional[str]) -> str:
         return ""
     return str(text)
 
+def _strip_accents(text: str) -> str:
+    """Remove accents while keeping the base letter (e.g. "café" -> "cafe").
+
+    Accented Latin letters are the third most frequent non-ASCII characters in
+    the corpus (EDA §5); deleting them would split words ("café" -> "caf").
+    """
+    decomposed = unicodedata.normalize("NFKD", text)
+    return "".join(ch for ch in decomposed if not unicodedata.combining(ch))
 
 def clean_text_baseline(
     text: Optional[str],
@@ -241,6 +250,7 @@ def clean_text_baseline(
     cleaned = _IPV6_RE.sub(" ", cleaned)
 
     cleaned = cleaned.translate(_APOSTROPHE_TABLE)
+    cleaned = _strip_accents(cleaned)
     cleaned = cleaned.lower()
     for pattern, replacement in _CONTRACTION_PATTERNS:
         cleaned = pattern.sub(replacement, cleaned)
