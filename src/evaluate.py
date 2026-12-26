@@ -2,8 +2,7 @@
 deduplicated-Test robustness, and identity-term bias auditing module.
 
 Shared across all models (Baseline TF-IDF + LogReg and Transformer) so every
-model is evaluated under identical metrics on the same locked Test split
-(EDA §7 decisions #3, #12, #13).
+model is evaluated under identical metrics on the same locked Test split.
 """
 
 from __future__ import annotations
@@ -81,7 +80,7 @@ RESULTS_COLUMNS: list[str] = [
     "n_test_samples",
 ]
 
-# Demographic / identity terms frequently implicated in false-positive bias (EDA §4 & §7 #12)
+# Demographic / identity terms frequently implicated in false-positive bias
 DEFAULT_IDENTITY_TERMS: list[str] = [
     "gay",
     "muslim",
@@ -387,7 +386,7 @@ def evaluate_deduplicated_test(
 ) -> pd.DataFrame:
     """Compare Test metrics with and without near-duplicates overlapping Train.
 
-    Directly implements EDA §7 decision #13 (0.74% of Test comments share a
+    Checks robustness to cross-split near-duplicates (0.74% of Test comments share a
     normalized form with Train) to verify that reported Test scores are not
     inflated by minor cross-split duplication.
     """
@@ -448,7 +447,7 @@ def _infer_failure_mode_tag(
     tags: list[str] = []
     words = text.split()
 
-    # EDA §5 & §7 #13: check for umbrella-label hierarchy inconsistencies
+    # Check for umbrella-label hierarchy inconsistencies
     if audited_label == "toxic" and error_type == "FP" and len(active_true) > 0:
         tags.append("possible_hierarchy_label_noise")
     if len(words) <= 6:
@@ -529,7 +528,7 @@ def evaluate_identity_bias(
 ) -> pd.DataFrame:
     """Audit false-positive rate disparities on benign comments mentioning identity terms.
 
-    Directly implements EDA §7 decision #12 (e.g., `gay` appears in ~20% of
+    Audits identity-term false-positive disparities (e.g., `gay` appears in ~20% of
     `identity_hate` comments and drives elevated benign FPR).
     """
     terms = list(identity_terms or DEFAULT_IDENTITY_TERMS)

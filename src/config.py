@@ -49,7 +49,7 @@ MAX_LEN: int = 256
 # Default probability threshold prior to per-label Validation tuning
 DEFAULT_THRESHOLD: float = 0.50
 
-# Baseline TF-IDF + One-vs-Rest Logistic Regression defaults (aligned with EDA §3 & §7)
+# Baseline TF-IDF + One-vs-Rest Logistic Regression defaults (aligned with EDA findings)
 BASELINE_NGRAM_RANGE: tuple[int, int] = (1, 2)
 BASELINE_MAX_FEATURES: int = 50_000
 BASELINE_MIN_DF: int = 2

@@ -1,10 +1,10 @@
 """Baseline multi-label toxicity classifier: TF-IDF + One-vs-Rest Logistic Regression.
 
-Aligned with the architectural guide and EDA §7 decisions (#1, #2, #5, #6, #11):
+Aligned with the architectural guide and EDA findings:
     - TfidfVectorizer(ngram_range=(1, 2), max_features=50000, min_df=2, sublinear_tf=True)
     - OneVsRestClassifier(LogisticRegression(class_weight="balanced", max_iter=1000, random_state=42))
     - Optional explicit stylistic cues (ALL-CAPS / punctuation ratios) for ablation
-      studies on Validation (decision #11).
+      studies on Validation.
 """
 
 from __future__ import annotations
@@ -67,9 +67,9 @@ STYLE_FEATURE_NAMES: tuple[str, ...] = (
 def extract_style_features(texts: Iterable[Optional[str]]) -> np.ndarray:
     """Extract lightweight stylistic cues lost by lowercasing/punctuation removal.
 
-    Motivated by EDA §6 & §7 decision #11 (mostly ALL-CAPS comments carry a x6.28
-    toxicity lift and repeated `!`/`?` carry a x3.13 lift). Returns a float32
-    matrix of shape `(n_samples, 4)` with columns `STYLE_FEATURE_NAMES`.
+    Motivated by EDA findings (mostly ALL-CAPS comments carry a x6.28 toxicity
+    lift and repeated `!`/`?` carry a x3.13 lift). Returns a float32 matrix of
+    shape `(n_samples, 4)` with columns `STYLE_FEATURE_NAMES`.
     """
     rows: list[tuple[float, float, float, float]] = []
     for raw in texts:
