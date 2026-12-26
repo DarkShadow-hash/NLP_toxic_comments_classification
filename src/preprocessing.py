@@ -39,6 +39,14 @@ _WHITESPACE_RE = re.compile(r"\s+")
 # negation "not" is not lost.
 _APOSTROPHE_TABLE = str.maketrans({"\u2019": "'", "\u2018": "'"})
 
+# Placeholder tokens (EDA §5): Wikipedia artifacts are replaced rather than deleted.
+# Their presence is a weak signal (URLs and signatures are more frequent in clean
+# comments, IPv4 addresses in toxic ones), while each unique URL or IP would
+# otherwise create its own useless sparse feature.
+URL_TOKEN = " URL "
+IP_TOKEN = " IPADDR "
+TIMESTAMP_TOKEN = " WIKITIMESTAMP "
+
 # Common English contractions expanded before stripping punctuation so that
 # negation cues ("not") are never lost in the TF-IDF pipeline.
 _CONTRACTION_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
@@ -229,7 +237,7 @@ def clean_text_baseline(
 
     Steps:
         1. Unescape HTML entities and strip HTML tags.
-        2. Remove URLs, Wikipedia UTC timestamps, and IPv4/IPv6 addresses.
+        2. Replace URLs, Wikipedia UTC timestamps and IPv4/IPv6 addresses with placeholder tokens (URL, WIKITIMESTAMP, IPADDR).
         3. Lowercase and expand English contractions (preserving negations).
         4. Normalize punctuation to whitespace and collapse repeated spaces.
         5. Optionally drop non-negation stopwords.
@@ -244,10 +252,10 @@ def clean_text_baseline(
     """
     cleaned = html.unescape(_safe_str(text))
     cleaned = _HTML_TAG_RE.sub(" ", cleaned)
-    cleaned = _URL_RE.sub(" ", cleaned)
-    cleaned = _WIKI_TIMESTAMP_RE.sub(" ", cleaned)
-    cleaned = _IPV4_RE.sub(" ", cleaned)
-    cleaned = _IPV6_RE.sub(" ", cleaned)
+    cleaned = _URL_RE.sub(URL_TOKEN, cleaned)
+    cleaned = _WIKI_TIMESTAMP_RE.sub(TIMESTAMP_TOKEN, cleaned)
+    cleaned = _IPV4_RE.sub(IP_TOKEN, cleaned)
+    cleaned = _IPV6_RE.sub(IP_TOKEN, cleaned)
 
     cleaned = cleaned.translate(_APOSTROPHE_TABLE)
     cleaned = _strip_accents(cleaned)
@@ -274,7 +282,7 @@ def clean_text_transformer(text: Optional[str]) -> str:
 
     Steps:
         1. Unescape HTML entities and strip HTML tags.
-        2. Strip raw URLs.
+        2. Replace URLs and IPv4 addresses with placeholder tokens (URL, IPADDR).
         3. Collapse excessive whitespace/newlines into single spaces.
 
     Args:
@@ -285,7 +293,8 @@ def clean_text_transformer(text: Optional[str]) -> str:
     """
     cleaned = html.unescape(_safe_str(text))
     cleaned = _HTML_TAG_RE.sub(" ", cleaned)
-    cleaned = _URL_RE.sub(" ", cleaned)
+    cleaned = _URL_RE.sub(URL_TOKEN, cleaned)
+    cleaned = _IPV4_RE.sub(IP_TOKEN, cleaned)
     cleaned = _WHITESPACE_RE.sub(" ", cleaned).strip()
     return cleaned
 
