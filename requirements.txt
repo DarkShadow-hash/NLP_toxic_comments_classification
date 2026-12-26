@@ -1,5 +1,8 @@
 datasets==5.2.0
 iterative-stratification==0.1.9
+matplotlib==3.11.2
 numpy==2.4.6
 pandas==3.1.2
 python-dotenv==1.2.4
+scikit-learn==1.9.1
+transformers==5.27.1

@@ -39,6 +39,13 @@ VAL_RATIO: float = 0.15
 TEST_RATIO: float = 0.15
 
 # ---------------------------------------------------------------------------
+# Modeling Defaults
+# ---------------------------------------------------------------------------
+# Max subword tokens per comment for the Transformer (see notebooks/01_eda.ipynb,
+# section 3): 256 keeps ~95% of toxic comments untruncated (87% at 128, 97.6% at 512).
+MAX_LEN: int = 256
+
+# ---------------------------------------------------------------------------
 # Data Paths
 # ---------------------------------------------------------------------------
 PROJECT_ROOT: Path = Path(__file__).resolve().parent.parent
