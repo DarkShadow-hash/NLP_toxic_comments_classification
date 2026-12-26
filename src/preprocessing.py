@@ -25,7 +25,12 @@ import pandas as pd
 _HTML_TAG_RE = re.compile(r"<[^>]+>")
 _URL_RE = re.compile(r"(?:https?://\S+|www\.\S+)", flags=re.IGNORECASE)
 _IPV4_RE = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
-_IPV6_RE = re.compile(r"\b(?:[0-9a-fA-F]{1,4}:){2,7}[0-9a-fA-F]{1,4}\b")
+# IPv6 addresses: either the full 8-group form, or the compressed "::" form.
+# The previous pattern also matched clock times ("12:30:45") and ratios ("1:2:3").
+_IPV6_RE = re.compile(
+    r"\b(?:[0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}\b"
+    r"|\b(?:[0-9a-fA-F]{1,4}:){1,6}:(?:[0-9a-fA-F]{1,4}(?::[0-9a-fA-F]{1,4}){0,5})?"
+)
 # Common Wikipedia talk-page timestamps, e.g. "14:32, 12 March 2011 (UTC)"
 _WIKI_TIMESTAMP_RE = re.compile(
     r"\b\d{1,2}:\d{2},\s+\d{1,2}\s+[A-Za-z]+\s+\d{4}\s*\(UTC\)",
@@ -295,6 +300,7 @@ def clean_text_transformer(text: Optional[str]) -> str:
     cleaned = _HTML_TAG_RE.sub(" ", cleaned)
     cleaned = _URL_RE.sub(URL_TOKEN, cleaned)
     cleaned = _IPV4_RE.sub(IP_TOKEN, cleaned)
+    cleaned = _IPV6_RE.sub(IP_TOKEN, cleaned)
     cleaned = _WHITESPACE_RE.sub(" ", cleaned).strip()
     return cleaned
 
