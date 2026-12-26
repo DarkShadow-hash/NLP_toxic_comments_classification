@@ -33,6 +33,11 @@ _WIKI_TIMESTAMP_RE = re.compile(
 _NON_ALNUM_RE = re.compile(r"[^a-z0-9\s]")
 _WHITESPACE_RE = re.compile(r"\s+")
 
+# Typographic apostrophes (’ ‘) appear in 932 training comments (EDA §5). They are
+# normalized to "'" so that contractions such as "don’t" are expanded and the
+# negation "not" is not lost.
+_APOSTROPHE_TABLE = str.maketrans({"\u2019": "'", "\u2018": "'"})
+
 # Common English contractions expanded before stripping punctuation so that
 # negation cues ("not") are never lost in the TF-IDF pipeline.
 _CONTRACTION_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
@@ -235,6 +240,7 @@ def clean_text_baseline(
     cleaned = _IPV4_RE.sub(" ", cleaned)
     cleaned = _IPV6_RE.sub(" ", cleaned)
 
+    cleaned = cleaned.translate(_APOSTROPHE_TABLE)
     cleaned = cleaned.lower()
     for pattern, replacement in _CONTRACTION_PATTERNS:
         cleaned = pattern.sub(replacement, cleaned)
