@@ -32,6 +32,7 @@ LABELS: list[str] = [
     "insult",
     "identity_hate",
 ]
+NUM_LABELS: int = len(LABELS)
 
 # Stratified split ratios (must sum to 1.0)
 TRAIN_RATIO: float = 0.70
@@ -45,8 +46,17 @@ TEST_RATIO: float = 0.15
 # section 3): 256 keeps ~95% of toxic comments untruncated (87% at 128, 97.6% at 512).
 MAX_LEN: int = 256
 
+# Default probability threshold prior to per-label Validation tuning
+DEFAULT_THRESHOLD: float = 0.50
+
+# Baseline TF-IDF + One-vs-Rest Logistic Regression defaults (aligned with EDA findings)
+BASELINE_NGRAM_RANGE: tuple[int, int] = (1, 2)
+BASELINE_MAX_FEATURES: int = 50_000
+BASELINE_MIN_DF: int = 2
+BASELINE_MAX_ITER: int = 1_000
+
 # ---------------------------------------------------------------------------
-# Data Paths
+# Project Paths
 # ---------------------------------------------------------------------------
 PROJECT_ROOT: Path = Path(__file__).resolve().parent.parent
 DATA_DIR: Path = PROJECT_ROOT / "data"
@@ -56,6 +66,14 @@ PROCESSED_DATA_DIR: Path = DATA_DIR / "processed"
 TRAIN_DATA_PATH: Path = PROCESSED_DATA_DIR / "train.csv"
 VAL_DATA_PATH: Path = PROCESSED_DATA_DIR / "val.csv"
 TEST_DATA_PATH: Path = PROCESSED_DATA_DIR / "test.csv"
+
+MODELS_DIR: Path = PROJECT_ROOT / "models"
+BASELINE_MODEL_DIR: Path = MODELS_DIR / "baseline"
+TRANSFORMER_MODEL_DIR: Path = MODELS_DIR / "transformer"
+
+REPORTS_DIR: Path = PROJECT_ROOT / "reports"
+FIGURES_DIR: Path = REPORTS_DIR / "figures"
+RESULTS_TABLE_PATH: Path = REPORTS_DIR / "results_table.csv"
 
 
 def load_env(env_path: Optional[Path] = None) -> None:
@@ -72,13 +90,32 @@ def get_env_var(key: str, default: Optional[str] = None) -> Optional[str]:
 
 
 def ensure_directories() -> None:
-    """Create the data directories if they do not exist."""
-    for directory in (RAW_DATA_DIR, PROCESSED_DATA_DIR):
+    """Create expected runtime data, model, and report directories if missing."""
+    for directory in (
+        RAW_DATA_DIR,
+        PROCESSED_DATA_DIR,
+        BASELINE_MODEL_DIR,
+        TRANSFORMER_MODEL_DIR,
+        REPORTS_DIR,
+        FIGURES_DIR,
+    ):
         directory.mkdir(parents=True, exist_ok=True)
 
 
 def set_seed(seed: int = SEED) -> None:
-    """Fix random seeds for Python and NumPy."""
+    """Fix random seeds for Python, NumPy, and PyTorch (when installed)."""
     os.environ["PYTHONHASHSEED"] = str(seed)
     random.seed(seed)
     np.random.seed(seed)
+
+    try:
+        import torch
+
+        torch.manual_seed(seed)
+        if torch.cuda.is_available():
+            torch.cuda.manual_seed(seed)
+            torch.cuda.manual_seed_all(seed)
+        torch.backends.cudnn.deterministic = True
+        torch.backends.cudnn.benchmark = False
+    except (ImportError, OSError):
+        pass
