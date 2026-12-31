@@ -1,7 +1,10 @@
-# Data & Models (never commit raw datasets or trained weights)
+# Data & Models (never commit raw datasets or trained weights; only track metadata.json)
 data/raw/
 data/processed/
-models/
+models/*
+!models/*/
+models/*/*
+!models/*/metadata.json
 *.csv
 !data/sample_test.csv
 !reports/results_table.csv
