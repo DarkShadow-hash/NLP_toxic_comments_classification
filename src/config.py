@@ -55,6 +55,18 @@ BASELINE_MAX_FEATURES: int = 50_000
 BASELINE_MIN_DF: int = 2
 BASELINE_MAX_ITER: int = 1_000
 
+# Transformer defaults. Full training is the default; set a stratified cap
+# explicitly when GPU runtime is limited.
+TRANSFORMER_MODEL_NAME: str = "distilroberta-base"
+TRANSFORMER_EPOCHS: int = 2
+TRANSFORMER_BATCH_SIZE: int = 16
+TRANSFORMER_EVAL_BATCH_SIZE: int = 32
+TRANSFORMER_LR: float = 2e-5
+TRANSFORMER_MAX_GRAD_NORM: float = 1.0
+TRANSFORMER_TRAIN_SUBSET: Optional[int] = None
+TRANSFORMER_WARMUP_RATIO: float = 0.10
+TRANSFORMER_WEIGHT_DECAY: float = 0.01
+
 # ---------------------------------------------------------------------------
 # Project Paths
 # ---------------------------------------------------------------------------

@@ -179,3 +179,13 @@ streamlit run app/app.py
 - **Single-seed experiment (`SEED = 42`):** Reported test scores come from a single deterministic run.
 - **Residual bias & ambiguity:** Both models can misclassify sarcasm, reclaimed language, short context, and benign demographic mentions (especially `gay`).
 - **Decision support only:** This system is designed to assist human moderators in prioritizing review, not to replace human judgment. 1
+
+## 9. Reproducibility and Demo Validation
+
+Verify the dataset split IDs across experiments, not only the number of rows.
+
+The Transformer was successfully tested locally on an Apple Silicon Mac with Python 3.13.
+
+The final live comparison requires confirmation that the Baseline checkpoint matches the final evaluation results. A controlled CPU latency comparison remains pending until both checkpoints are validated.
+
+The application displays classification scores and decision thresholds, not calibrated probabilities.
