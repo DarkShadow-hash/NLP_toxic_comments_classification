@@ -1,0 +1,21 @@
+{
+  "model_name": "distilroberta-base",
+  "max_len": 256,
+  "labels": [
+    "toxic",
+    "severe_toxic",
+    "obscene",
+    "threat",
+    "insult",
+    "identity_hate"
+  ],
+  "seed": 42,
+  "thresholds": {
+    "toxic": 0.8,
+    "severe_toxic": 0.85,
+    "obscene": 0.86,
+    "threat": 0.48,
+    "insult": 0.9,
+    "identity_hate": 0.84
+  }
+}
