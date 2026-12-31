@@ -1,3 +1,5 @@
 model_name,threshold_strategy,macro_f1,micro_f1,macro_roc_auc,toxic_f1,severe_toxic_f1,obscene_f1,threat_f1,insult_f1,identity_hate_f1,latency_ms_per_sample,model_size_mb,n_test_samples
 Baseline (TF-IDF + LogReg),default_0.50,0.5702,0.6807,0.9802,0.7393,0.4444,0.7719,0.4435,0.6705,0.3515,0.3519,4.17,23936
 Baseline (TF-IDF + LogReg),val_tuned,0.6294,0.7329,0.9802,0.7702,0.5015,0.8078,0.5106,0.7138,0.4726,0.3519,4.17,23936
+Transformer (distilroberta-base),default_0.50,0.6485,0.751,0.9884,0.8186,0.4757,0.8,0.5455,0.7254,0.5258,1.2898,316.68,23936
+Transformer (distilroberta-base),val_tuned,0.6729,0.783,0.9884,0.8325,0.5167,0.8346,0.5363,0.7484,0.5688,1.2898,316.68,23936
